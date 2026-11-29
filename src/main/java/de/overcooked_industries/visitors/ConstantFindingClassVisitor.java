@@ -7,10 +7,11 @@ import java.util.function.BiFunction;
 
 import static de.overcooked_industries.jar.JarProcessor.outputText;
 import static de.overcooked_industries.jar.JarProcessor.seen;
-import static de.overcooked_industries.util.UnpickUtil.unpickableObjectsRoughlyEqual;
+import static de.overcooked_industries.util.UnpickUtil.formatingStringContains;
+import static de.overcooked_industries.util.UnpickUtil.checkUnpickablesEqualityWithFlags;
 
 public class ConstantFindingClassVisitor extends ClassVisitor {
-    Object lookOutFor = 20;
+    Object lookOutFor = "MC_DEBUG_";
     // See EqualityBitflags
     int matchingFlags = UnpickUtil.EqualityBitflags.NONE.flag;
     String className;
@@ -40,7 +41,7 @@ public class ConstantFindingClassVisitor extends ClassVisitor {
         return new MethodVisitor(api) {
             @Override
             public void visitLdcInsn(Object value) {
-                addToOutputIfValid(lookOutFor, value, (lookOutFor, constant) -> unpickableObjectsRoughlyEqual(lookOutFor, constant, matchingFlags), "@scope ", "");
+                addToOutputIfValid(lookOutFor, value, (lookOutFor, constant) -> checkUnpickablesEqualityWithFlags(lookOutFor, constant, matchingFlags), "@scope ", "");
             }
 
             //Useful for chars/ints/bytes/shorts, as SIPUSH or BIPUSH may be used instead of LDC for these types
@@ -52,9 +53,10 @@ public class ConstantFindingClassVisitor extends ClassVisitor {
                 if(!(opcode == Opcodes.SIPUSH || opcode == Opcodes.BIPUSH)) return;
 
                 //This is always widening or identity, so it's fine
-                if(operand != (int) lookOutFor) return;
+                int lOFValue = lookOutFor instanceof Character character ? (int) character : (int) lookOutFor;
+                if(lOFValue != operand) return;
 
-                addToOutputIfValid(lookOutFor, operand, UnpickUtil::unpickableObjectsExactlyEqual, "@scope ", "");
+                addToOutputIfValid(lOFValue, operand, UnpickUtil::unpickableObjectsExactlyEqual, "@scope ", "");
             }
 
 
@@ -68,7 +70,7 @@ public class ConstantFindingClassVisitor extends ClassVisitor {
             @Override
             public void visitInsn(final int opcode) {
                 Number constant = UnpickUtil.toNumber(opcode);
-                if (UnpickUtil.toNumber(opcode) != null) addToOutputIfValid(lookOutFor, constant, (lookOutFor, c) -> unpickableObjectsRoughlyEqual(lookOutFor, c, matchingFlags), "@scope ", "");
+                if (UnpickUtil.toNumber(opcode) != null) addToOutputIfValid(lookOutFor, constant, (lookOutFor, c) -> checkUnpickablesEqualityWithFlags(lookOutFor, c, matchingFlags), "@scope ", "");
             }
 
 
@@ -80,12 +82,14 @@ public class ConstantFindingClassVisitor extends ClassVisitor {
                 boolean isConstantConcat = "makeConcatWithConstants".equals(name);
                 boolean isRegularConcat = "makeConcat".equals(name);
                 boolean isStringDotStringConcat = "(Ljava/lang/String;)Ljava/lang/String;".equals(descriptor);
+                String lOFF = lookOutFor instanceof String s ? s : (lookOutFor instanceof Integer integer ? Character.toString(((char) (int) integer)) : lookOutFor instanceof Character character ? Character.toString(character) : null);
                 if(!(isConstantConcat || isRegularConcat || isStringDotStringConcat)) return;
 
 
+                BiFunction<Object, Object, Boolean> verifier = (lOF, constant) -> UnpickUtil.checkUnpickablesEqualityWithFlags(lOF, constant, matchingFlags) || formatingStringContains(String.valueOf(constant), lOFF);
 
-                for(Object object : bootstrapMethodArguments) {
-                    if (object instanceof String string && addToOutputIfValid(lookOutFor, UnpickUtil.stripFormatting(string), (lOF, constant) -> UnpickUtil.unpickableObjectsRoughlyEqual(lOF, constant, matchingFlags), "+", "")) return;
+                for(Object methodArgument : bootstrapMethodArguments) {
+                    if (methodArgument instanceof String string && addToOutputIfValid(lookOutFor, string, verifier, "+", "")) return;
                 }
             }
 

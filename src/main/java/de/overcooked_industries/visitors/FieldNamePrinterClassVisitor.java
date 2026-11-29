@@ -30,7 +30,7 @@ public class FieldNamePrinterClassVisitor extends ClassVisitor {
             final String signature,
             final Object value) {
         outputText.append("net.minecraft.world.entity.EntityEvent.").append(name.replace("/",".").replace("#",".")).append("\n");
-        if(UnpickUtil.unpickableObjectsRoughlyEqual(lookOutFor, value, 0)) System.out.println(className + "#" + name);
+        if(UnpickUtil.checkUnpickablesEqualityWithFlags(lookOutFor, value, 0)) System.out.println(className + "#" + name);
         return null;
     }
 }

@@ -17,20 +17,27 @@ public class UnpickUtil {
     public static final String TAG_CONST = "\u0002";
 
 
+    /**
+     * Tag used to demarcate an ordinary argument.
+     */
+    public static final char C_TAG_ARG = '\u0001';
+    public static final char C_TAG_CONST = '\u0002';
+
+
     ///Creates an unpick group with many `@scope methods`s that unpicks to the given class
     public static String toUnpickScope(String className, String methodName, String methodDescriptor) {
         return "method " + className.replace("/",".") + " " + methodName + " " + methodDescriptor + "\n";
     }
 
     public static boolean unpickableObjectsExactlyEqual(Object lookOutFor, Object cst) {
-        return unpickableObjectsRoughlyEqual(lookOutFor, cst, EqualityBitflags.NONE.flag);
+        return checkUnpickablesEqualityWithFlags(lookOutFor, cst, EqualityBitflags.NONE.flag);
     }
 
     // byte, double, float, int, long, and short
     //TODO: Potentially switch-case
     //TODO: short, byte
     //TODO: this is may be too narrow, it checks exact type equality of both types even if one is wider
-    public static boolean unpickableObjectsRoughlyEqual(Object lookOutFor, Object cst, int flags) {
+    public static boolean checkUnpickablesEqualityWithFlags(Object lookOutFor, Object cst, int flags) {
         if(!(lookOutFor instanceof String || lookOutFor instanceof Number)) return false;
         if(cst == null) return false;
 
@@ -95,6 +102,35 @@ public class UnpickUtil {
 
     public static String stripFormatting(String arg) {
         return arg.replace(UnpickUtil.TAG_ARG,"").replace(UnpickUtil.TAG_CONST,"");
+    }
+
+    public static boolean formatingStringContains(String outer, CharSequence sequence) {
+        boolean containsSequence = outer.contains(sequence);
+        if(!containsSequence) return false;
+
+        //Find all instances of the sequence in the String
+
+        String temp = outer;
+        int[] indexOfFirstChars = new int[1];
+        int[] indexOfLastChars = new int[1];
+        for(int i = 0; !temp.isEmpty();) {
+            int indexOfFirstChar = temp.indexOf(sequence.charAt(0));
+            int indexOfLastChar = indexOfFirstChar + sequence.length() - 1;
+            //If the string doesn't contain any more of the Char sequence to search for, it cannot possibly meet the condition of bein g in the string and sourounded by control characters
+            if(indexOfFirstChar == -1) return false;
+
+
+            boolean formattingOnLeftSide =  indexOfFirstChar != 0 && (temp.charAt(indexOfFirstChar - 1) == UnpickUtil.C_TAG_CONST || temp.charAt(indexOfFirstChar - 1)  == UnpickUtil.C_TAG_ARG);
+            boolean formattingOnRightSide = indexOfLastChar != temp.length() - 1 && (temp.charAt(indexOfLastChar + 1) == UnpickUtil.C_TAG_CONST || temp.charAt(indexOfLastChar + 1)  == UnpickUtil.C_TAG_ARG);
+
+
+            //Only chars/String variables that have formatting on either of the sides will get inlined into a format String during concatenation
+            //TODO: Is this claim correct? ^
+            if(formattingOnLeftSide || formattingOnRightSide) return true;
+            temp = temp.substring(indexOfLastChar + 1);
+        }
+
+        return false;
     }
 
     ///Contains flags to or together as inputs to [#unpickableObjectsExactlyEqual(java.lang.Object, java.lang.Object)], or-ed together

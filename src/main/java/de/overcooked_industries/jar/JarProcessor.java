@@ -34,6 +34,19 @@ public class JarProcessor {
         return outputText.toString();
     }
 
+    public static <T extends ClassVisitor> String processMinecraftJar(String versionString, Predicate<String> processingCondition, BiFunction<Integer, String, T> cv, boolean writeToFile) throws IOException {
+        var jar = JarDownloader.downloadMinecraftJarIfAbsent(versionString);
+        jar.entries().asIterator().forEachRemaining(jarEntry -> {
+            if (!processingCondition.test(jarEntry.getName())) return;
+            processEntry(jar, jarEntry, cv);
+        });
+
+        jar.close();
+
+        if(writeToFile) FileWriterUtils.writeToFile("output.txt", outputText.toString());
+        return outputText.toString();
+    }
+
     private static <T extends ClassVisitor> void processEntry(JarFile jar, JarEntry jarEntry, BiFunction<Integer, String, T> cv) {
         try {
             InputStream inputStream = jar.getInputStream(jarEntry);

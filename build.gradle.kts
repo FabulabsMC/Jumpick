@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "de.overcooked_industries"
-version = "1.0-SNAPSHOT"
+version = "1.0.0"
 
 repositories {
     mavenCentral()
@@ -13,6 +13,7 @@ repositories {
 
 dependencies {
     implementation("org.ow2.asm:asm:9.11.1")
+    implementation("com.google.code.gson:gson:2.8.9")
 }
 
 application {

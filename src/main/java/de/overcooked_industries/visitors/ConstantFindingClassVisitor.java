@@ -11,7 +11,7 @@ import static de.overcooked_industries.util.UnpickUtil.formatingStringContains;
 import static de.overcooked_industries.util.UnpickUtil.checkUnpickablesEqualityWithFlags;
 
 public class ConstantFindingClassVisitor extends ClassVisitor {
-    Object lookOutFor = "MC_DEBUG_";
+    Object lookOutFor = '/';
     // See EqualityBitflags
     int matchingFlags = UnpickUtil.EqualityBitflags.NONE.flag;
     String className;

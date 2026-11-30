@@ -100,14 +100,32 @@ public class ConstantFindingClassVisitor extends ClassVisitor {
 
             boolean addToOutputIfValid(Object lookOutFor, Object constant, BiFunction<Object, Object, Boolean> equalityCheck, String prefix, String suffix) {
                 boolean equal = equalityCheck.apply(lookOutFor, constant);
-                if (!seen.contains(className + methodName) && equal) {
-                    outputText.append(prefix).append(UnpickUtil.toUnpickScope(className, methodName, descriptor)).append(suffix);
-                    seen.add(className + methodName);
+                if (equal && !seen.contains(className + methodName + descriptor)) {
+                    outputText.append(prefix).append(UnpickUtil.toUnpickScope("method", className, methodName, descriptor)).append(suffix);
+                    seen.add(className + methodName  + descriptor);
                 }
 
                 return equal;
             }
 
         };
+    }
+
+    @Override
+    public FieldVisitor visitField(
+            final int access,
+            final String fieldName,
+            final String descriptor,
+            final String signature,
+            final Object value) {
+        if(!UnpickUtil.EqualityBitflags.searchForFields(matchingFlags)) return null;
+
+        boolean equal = UnpickUtil.checkUnpickablesEqualityWithFlags(lookOutFor, value, matchingFlags);
+        if (equal && !seen.contains(className + fieldName + descriptor)) {
+            outputText.append(UnpickUtil.toUnpickScope("", className, fieldName, descriptor));
+            seen.add(className + fieldName + descriptor);
+        }
+
+        return null;
     }
 }

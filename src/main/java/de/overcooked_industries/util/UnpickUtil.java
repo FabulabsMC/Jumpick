@@ -25,8 +25,8 @@ public class UnpickUtil {
 
 
     ///Creates an unpick group with many `@scope methods`s that unpicks to the given class
-    public static String toUnpickScope(String className, String methodName, String methodDescriptor) {
-        return "method " + className.replace("/",".") + " " + methodName + " " + methodDescriptor + "\n";
+    public static String toUnpickScope(String type, String className, String methodName, String methodDescriptor) {
+        return type + " " + className.replace("/",".") + " " + methodName + " " + methodDescriptor + "\n";
     }
 
     public static boolean unpickableObjectsExactlyEqual(Object lookOutFor, Object cst) {
@@ -135,10 +135,14 @@ public class UnpickUtil {
 
     ///Contains flags to or together as inputs to [#unpickableObjectsExactlyEqual(java.lang.Object, java.lang.Object)], or-ed together
     public enum EqualityBitflags {
+        //Placeholder so you don't have to write zero ;)
         NONE(0),
+
         USE_CONTAINS_FOR_STRING_MATCHING(1),
         MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR(2),
-        MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR(4);
+        MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR(4),
+        SEARCH_FOR_FIELDS(8);
+
 
         public final int flag;
         EqualityBitflags(int flag) {
@@ -156,6 +160,10 @@ public class UnpickUtil {
 
         public static boolean matchWholeNumbersThatAreMultiplesOfNumberSearchedFor(int flags) {
             return (flags & MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag) > 0;
+        }
+
+        public static boolean searchForFields(int flags) {
+            return (flags & SEARCH_FOR_FIELDS.flag) > 0;
         }
     }
 

@@ -11,9 +11,9 @@ import static de.overcooked_industries.util.UnpickUtil.formatingStringContains;
 import static de.overcooked_industries.util.UnpickUtil.checkUnpickablesEqualityWithFlags;
 
 public class ConstantFindingClassVisitor extends ClassVisitor {
-    Object lookOutFor = '/';
+    Object lookOutFor = 3600000.0F;
     // See EqualityBitflags
-    int matchingFlags = UnpickUtil.EqualityBitflags.NONE.flag;
+    int matchingFlags = UnpickUtil.EqualityBitflags.MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag | UnpickUtil.EqualityBitflags.MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag;
     String className;
 
     /**

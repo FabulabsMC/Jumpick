@@ -114,9 +114,7 @@ public class UnpickUtil {
         //Find all instances of the sequence in the String
 
         String temp = outer;
-        int[] indexOfFirstChars = new int[1];
-        int[] indexOfLastChars = new int[1];
-        for(int i = 0; !temp.isEmpty();) {
+        while (!temp.isEmpty()) {
             int indexOfFirstChar = temp.indexOf(sequence.charAt(0));
             int indexOfLastChar = indexOfFirstChar + sequence.length() - 1;
             //If the string doesn't contain any more of the Char sequence to search for, it cannot possibly meet the condition of bein g in the string and sourounded by control characters

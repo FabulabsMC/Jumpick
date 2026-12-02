@@ -5,24 +5,14 @@ import org.objectweb.asm.Opcodes;
 public final class UnpickUtil {
     private UnpickUtil(){}
 
-    //TODO: Perhaps inline or perhaps get these via reflection
     /**
      * Tag used to demarcate an ordinary argument.
      */
-    public static final String TAG_ARG = "\u0001";
-
+    public static final char TAG_ARG = '\u0001';
     /**
      * Tag used to demarcate a constant.
      */
-    public static final String TAG_CONST = "\u0002";
-
-
-    /**
-     * Tag used to demarcate an ordinary argument.
-     */
-    public static final char C_TAG_ARG = '\u0001';
-    public static final char C_TAG_CONST = '\u0002';
-
+    public static final char TAG_CONST = '\u0002';
 
     ///Creates an unpick group with many `@scope methods`s that unpicks to the given class
     public static String toUnpickScope(String type, String className, String methodName, String methodDescriptor) {
@@ -117,8 +107,8 @@ public final class UnpickUtil {
             if(indexOfFirstChar == -1) return false;
 
 
-            boolean formattingOnLeftSide =  indexOfFirstChar != 0 && (temp.charAt(indexOfFirstChar - 1) == C_TAG_CONST || temp.charAt(indexOfFirstChar - 1)  == C_TAG_ARG);
-            boolean formattingOnRightSide = indexOfLastChar != temp.length() - 1 && (temp.charAt(indexOfLastChar + 1) == C_TAG_CONST || temp.charAt(indexOfLastChar + 1)  == C_TAG_ARG);
+            boolean formattingOnLeftSide =  indexOfFirstChar != 0 && (temp.charAt(indexOfFirstChar - 1) == TAG_CONST || temp.charAt(indexOfFirstChar - 1)  == TAG_ARG);
+            boolean formattingOnRightSide = indexOfLastChar != temp.length() - 1 && (temp.charAt(indexOfLastChar + 1) == TAG_CONST || temp.charAt(indexOfLastChar + 1)  == TAG_ARG);
 
 
             //Only chars/String variables that have formatting on either of the sides will get inlined into a format String during concatenation

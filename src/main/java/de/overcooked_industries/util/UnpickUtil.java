@@ -92,6 +92,7 @@ public final class UnpickUtil {
 
     ///Checks whether a java "format String", i.e. a String concatenation on a Bytecode level contains a specific char sequence
     ///@return `true` when the "format String" contains the specified char sequence, `false` if the "format String" does not contain the specified char sequence or the char sequence is null
+    // TODO: Clean this code up majorly!
     public static boolean formatingStringContains(String outer, CharSequence sequence) {
         if(sequence == null) return false;
         boolean containsSequence = outer.contains(sequence);

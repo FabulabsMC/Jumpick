@@ -1,5 +1,6 @@
 package de.overcooked_industries.visitors;
 
+import de.overcooked_industries.util.EqualityBitflags;
 import de.overcooked_industries.util.UnpickUtil;
 import org.objectweb.asm.*;
 
@@ -9,7 +10,7 @@ import static de.overcooked_industries.jar.JarProcessor.seen;
 public class ConstantFindingClassVisitor extends ClassVisitor {
     private final Object lookOutFor = 3600000.0F;
     // See EqualityBitflags
-    private final int matchingFlags = UnpickUtil.EqualityBitflags.MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag | UnpickUtil.EqualityBitflags.MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag;
+    private final int matchingFlags = EqualityBitflags.MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag | EqualityBitflags.MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag;
     private final String className;
 
     /**
@@ -31,7 +32,7 @@ public class ConstantFindingClassVisitor extends ClassVisitor {
 
     @Override
     public FieldVisitor visitField(final int access, final String fieldName, final String descriptor, final String signature, final Object value) {
-        if(!UnpickUtil.EqualityBitflags.searchForFields(matchingFlags)) return null;
+        if(!EqualityBitflags.searchForFields(matchingFlags)) return null;
 
         boolean equal = UnpickUtil.checkUnpickablesEqualityWithFlags(lookOutFor, value, matchingFlags);
         if (equal && !seen.contains(className + fieldName + descriptor)) {

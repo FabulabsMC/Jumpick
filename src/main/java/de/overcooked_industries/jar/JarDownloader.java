@@ -1,6 +1,6 @@
 package de.overcooked_industries.jar;
 
-import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 
 import java.io.IOException;
@@ -11,12 +11,13 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.jar.JarFile;
 
 public class JarDownloader {
     private static final String VERSION_MANIFEST_LINK = "https://piston-meta.mojang.com/mc/game/version_manifest.json";
+    private static final String JAR_FILE_ENDING = ".jar";
 
     public static void downloadJar(String url, String fileName) {
         try (HttpClient client = HttpClient.newHttpClient()) {
@@ -32,57 +33,57 @@ public class JarDownloader {
         }
     }
 
-    public static JarFile downloadIfAbsent(String url, String fileName) throws IOException {
-        if (!Files.exists(Path.of(fileName))) {
-            JarDownloader.downloadJar(url, fileName);
-        }
-        return new JarFile(fileName);
-    }
-
     public static JarFile downloadMinecraftJarIfAbsent(String versionString) throws IOException {
-        if (!Files.exists(Path.of("client-" + versionString + ".jar"))) {
-            JarDownloader.downloadMinecraftJar(versionString);
+        if (!Files.exists(Path.of("client-" + versionString + JAR_FILE_ENDING))) {
+            downloadMinecraftJar(versionString);
         }
-        return new JarFile("client-" + versionString + ".jar");
+        return new JarFile("client-" + versionString + JAR_FILE_ENDING);
     }
 
     /// Downloads the client.jar of a Minecraft version by [String].
     /// @param versionString the [String] representation of the version to download
-    /// @return whether the operation was successful
-    public static boolean downloadMinecraftJar(String versionString) {
-        String manifestOfVersions = getWebsiteAsString(VERSION_MANIFEST_LINK);
-        if(manifestOfVersions == null) return false;
+    public static void downloadMinecraftJar(String versionString) {
+        String manifestOfVersions = JarDownloader.getWebsiteAsString(JarDownloader.VERSION_MANIFEST_LINK);
+        if(manifestOfVersions == null) return;
 
-        AtomicReference<String> urlToVersion = new AtomicReference<>();
-        var jsonElement = JsonParser.parseString(manifestOfVersions);
-        jsonElement.getAsJsonObject().entrySet().forEach(element -> {
-            if (Objects.equals(element.getKey(), "versions")) {
-                element.getValue().getAsJsonArray().iterator().forEachRemaining(versionData -> versionData.getAsJsonObject().entrySet().forEach(field -> {
+        String urlToVersion = null;
+        var manifestJson = JsonParser.parseString(manifestOfVersions);
+
+        outermost:
+        for (Map.Entry<String, JsonElement> element : manifestJson.getAsJsonObject().entrySet()) {
+            if (!Objects.equals(element.getKey(), "versions")) continue;
+
+            for (JsonElement versionData : element.getValue().getAsJsonArray()) {
+
+                for (Map.Entry<String, JsonElement> field : versionData.getAsJsonObject().entrySet()) {
+
                     if (Objects.equals(field.getKey(), "id") && Objects.equals(field.getValue().getAsString(), versionString)) {
-                        urlToVersion.set(versionData.getAsJsonObject().get("url").getAsString());
+                        urlToVersion = versionData.getAsJsonObject().get("url").getAsString();
+                        break outermost;
                     }
-                }));
+                }
             }
-        });
-        String theManifestOfTheVersion = getWebsiteAsString(urlToVersion.get());
-        if(theManifestOfTheVersion == null) return false;
+        }
 
-        jsonElement = JsonParser.parseString(theManifestOfTheVersion);
-        jsonElement.getAsJsonObject().entrySet().forEach(element -> {
+        String theManifestOfTheVersion = JarDownloader.getWebsiteAsString(urlToVersion);
+        if(theManifestOfTheVersion == null) return;
+
+        var thisManifestsVersionManifest = JsonParser.parseString(theManifestOfTheVersion);
+
+        thisManifestsVersionManifest.getAsJsonObject().entrySet().forEach(element -> {
             if (Objects.equals(element.getKey(), "downloads")) {
                 element.getValue().getAsJsonObject().entrySet().forEach(download -> {
                     if (Objects.equals(download.getKey(), "client")) {
                         download.getValue().getAsJsonObject().entrySet().forEach(clientAttributes -> {
                             if (Objects.equals(clientAttributes.getKey(), "url")) {
                                 var urlOfJar = clientAttributes.getValue().getAsString();
-                                downloadJar(urlOfJar, "client-" + versionString + ".jar");
+                                JarDownloader.downloadJar(urlOfJar, "client-" + versionString + JAR_FILE_ENDING);
                             }
                         });
                     }
                 });
             }
         });
-        return false;
     }
 
     public static String getWebsiteAsString(String link)  {

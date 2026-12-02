@@ -3,7 +3,7 @@ package de.overcooked_industries.util;
 import java.io.FileWriter;
 import java.io.IOException;
 
-public class FileWriterUtils {
+public final class FileWriterUtils {
     private FileWriterUtils() {}
 
     //Writes to file and when failing, fails loudly

@@ -2,7 +2,7 @@ package de.overcooked_industries.util;
 
 import org.objectweb.asm.Opcodes;
 
-public class UnpickUtil {
+public final class UnpickUtil {
     private UnpickUtil(){}
 
     //TODO: Perhaps inline or perhaps get these via reflection
@@ -30,7 +30,7 @@ public class UnpickUtil {
     }
 
     public static boolean unpickableObjectsExactlyEqual(Object lookOutFor, Object cst) {
-        return checkUnpickablesEqualityWithFlags(lookOutFor, cst, EqualityBitflags.NONE.flag);
+        return UnpickUtil.checkUnpickablesEqualityWithFlags(lookOutFor, cst, EqualityBitflags.NONE.flag);
     }
 
     // byte, double, float, int, long, and short
@@ -100,10 +100,6 @@ public class UnpickUtil {
         };
     }
 
-    public static String stripFormatting(String arg) {
-        return arg.replace(UnpickUtil.TAG_ARG,"").replace(UnpickUtil.TAG_CONST,"");
-    }
-
     ///Checks whether a java "format String", i.e. a String concatenation on a Bytecode level contains a specific char sequence
     ///@return `true` when the "format String" contains the specified char sequence, `false` if the "format String" does not contain the specified char sequence or the char sequence is null
     public static boolean formatingStringContains(String outer, CharSequence sequence) {
@@ -117,12 +113,12 @@ public class UnpickUtil {
         while (!temp.isEmpty()) {
             int indexOfFirstChar = temp.indexOf(sequence.charAt(0));
             int indexOfLastChar = indexOfFirstChar + sequence.length() - 1;
-            //If the string doesn't contain any more of the Char sequence to search for, it cannot possibly meet the condition of bein g in the string and sourounded by control characters
+            //If the string doesn't contain any more of the Char sequence to search for, it cannot possibly meet the condition of being in the string and surrounded by control characters
             if(indexOfFirstChar == -1) return false;
 
 
-            boolean formattingOnLeftSide =  indexOfFirstChar != 0 && (temp.charAt(indexOfFirstChar - 1) == UnpickUtil.C_TAG_CONST || temp.charAt(indexOfFirstChar - 1)  == UnpickUtil.C_TAG_ARG);
-            boolean formattingOnRightSide = indexOfLastChar != temp.length() - 1 && (temp.charAt(indexOfLastChar + 1) == UnpickUtil.C_TAG_CONST || temp.charAt(indexOfLastChar + 1)  == UnpickUtil.C_TAG_ARG);
+            boolean formattingOnLeftSide =  indexOfFirstChar != 0 && (temp.charAt(indexOfFirstChar - 1) == C_TAG_CONST || temp.charAt(indexOfFirstChar - 1)  == C_TAG_ARG);
+            boolean formattingOnRightSide = indexOfLastChar != temp.length() - 1 && (temp.charAt(indexOfLastChar + 1) == C_TAG_CONST || temp.charAt(indexOfLastChar + 1)  == C_TAG_ARG);
 
 
             //Only chars/String variables that have formatting on either of the sides will get inlined into a format String during concatenation
@@ -152,19 +148,19 @@ public class UnpickUtil {
 
 
         public static boolean usesContainsForStringMatching(int flags) {
-            return (flags & USE_CONTAINS_FOR_STRING_MATCHING.flag) > 0;
+            return (flags & EqualityBitflags.USE_CONTAINS_FOR_STRING_MATCHING.flag) > 0;
         }
 
         public static boolean matchWholeNumbersDivisibleByNumberSearchedFor(int flags) {
-            return (flags & MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag) > 0;
+            return (flags & EqualityBitflags.MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag) > 0;
         }
 
         public static boolean matchWholeNumbersThatAreMultiplesOfNumberSearchedFor(int flags) {
-            return (flags & MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag) > 0;
+            return (flags & EqualityBitflags.MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag) > 0;
         }
 
         public static boolean searchForFields(int flags) {
-            return (flags & SEARCH_FOR_FIELDS.flag) > 0;
+            return (flags & EqualityBitflags.SEARCH_FOR_FIELDS.flag) > 0;
         }
     }
 

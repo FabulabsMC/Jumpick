@@ -10,7 +10,7 @@ import static de.overcooked_industries.jar.JarProcessor.seen;
 public class ConstantFindingClassVisitor extends ClassVisitor {
     private final Object lookOutFor = 3600000.0F;
     // See EqualityBitflags
-    private final int matchingFlags = EqualityBitflags.MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag | EqualityBitflags.MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag;
+    private final int matchingFlags = EqualityBitflags.MATCH_WHOLE_NUMBERS_THAT_ARE_FACTORS_OF_NUMBER_SEARCHED_FOR.flag | EqualityBitflags.MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag;
     private final String className;
 
     /**

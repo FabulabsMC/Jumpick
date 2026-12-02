@@ -7,7 +7,7 @@ public enum EqualityBitflags {
 
     USE_CONTAINS_FOR_STRING_MATCHING(1),
     MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR(2),
-    MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR(4),
+    MATCH_WHOLE_NUMBERS_THAT_ARE_FACTORS_OF_NUMBER_SEARCHED_FOR(4),
     SEARCH_FOR_FIELDS(8);
 
 
@@ -16,20 +16,23 @@ public enum EqualityBitflags {
         this.flag = flag;
     }
 
-
-    public static boolean usesContainsForStringMatching(int flags) {
-        return (flags & EqualityBitflags.USE_CONTAINS_FOR_STRING_MATCHING.flag) > 0;
+    public static boolean containsForStringMatching(int flags) {
+        return hasProperty(flags, USE_CONTAINS_FOR_STRING_MATCHING);
     }
 
     public static boolean matchWholeNumbersDivisibleByNumberSearchedFor(int flags) {
-        return (flags & EqualityBitflags.MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR.flag) > 0;
+        return hasProperty(flags, MATCH_WHOLE_NUMBERS_DIVISIBLE_BY_NUMBER_SEARCHED_FOR);
     }
 
-    public static boolean matchWholeNumbersThatAreMultiplesOfNumberSearchedFor(int flags) {
-        return (flags & EqualityBitflags.MATCH_WHOLE_NUMBERS_THAT_ARE_MULTIPLES_OF_NUMBER_SEARCHED_FOR.flag) > 0;
+    public static boolean matchWholeNumbersThatAreFactorsOfNumberSearchedFor(int flags) {
+        return hasProperty(flags, MATCH_WHOLE_NUMBERS_THAT_ARE_FACTORS_OF_NUMBER_SEARCHED_FOR);
     }
 
     public static boolean searchForFields(int flags) {
-        return (flags & EqualityBitflags.SEARCH_FOR_FIELDS.flag) > 0;
+        return hasProperty(flags, SEARCH_FOR_FIELDS);
+    }
+
+    public static boolean hasProperty(int flags, EqualityBitflags property) {
+        return (flags & property.flag) > 0;
     }
 }

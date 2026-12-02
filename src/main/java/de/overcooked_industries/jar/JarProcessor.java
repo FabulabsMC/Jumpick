@@ -19,6 +19,8 @@ public class JarProcessor {
     public static final StringBuilder outputText = new StringBuilder();
     public static final Set<String> seen = new HashSet<>();
 
+    @SuppressWarnings("UnusedReturnValue")
+    //when making into cli, give option to output directly
     public static <T extends ClassVisitor> String processMinecraftJar(String versionString, Predicate<String> processingCondition, BiFunction<Integer, String, T> cv, boolean writeToFile) throws IOException {
         var jar = JarDownloader.downloadMinecraftJarIfAbsent(versionString);
         jar.entries().asIterator().forEachRemaining(jarEntry -> {

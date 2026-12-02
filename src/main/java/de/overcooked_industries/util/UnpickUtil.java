@@ -43,7 +43,7 @@ public final class UnpickUtil {
 
         if (cst instanceof Integer i && lookOutFor instanceof Integer loF) {
             boolean isWholeNumberDivisibleByNumberSearchedFor =  EqualityBitflags.matchWholeNumbersDivisibleByNumberSearchedFor(flags) && loF != 0  && (i % loF) == 0;
-            boolean isMultipleOfNumberSearchedFor = EqualityBitflags.matchWholeNumbersThatAreMultiplesOfNumberSearchedFor(flags) && i != 0 && (loF % i) == 0;
+            boolean isMultipleOfNumberSearchedFor = EqualityBitflags.matchWholeNumbersThatAreFactorsOfNumberSearchedFor(flags) && i != 0 && (loF % i) == 0;
             boolean isExactMatch = i.equals(loF);
 
             return isExactMatch || isWholeNumberDivisibleByNumberSearchedFor || isMultipleOfNumberSearchedFor;
@@ -60,14 +60,14 @@ public final class UnpickUtil {
         if (cst instanceof Long l && lookOutFor instanceof Long loF) {
             // ? l.equals(lOf) : ( || lOf % l == 0)
             boolean isWholeNumberDivisibleByNumberSearchedFor = EqualityBitflags.matchWholeNumbersDivisibleByNumberSearchedFor(flags) && loF != 0 && (l % loF) == 0;
-            boolean isMultipleOfNumberSearchedFor = EqualityBitflags.matchWholeNumbersThatAreMultiplesOfNumberSearchedFor(flags) && l != 0 && (loF % l) == 0;
+            boolean isMultipleOfNumberSearchedFor = EqualityBitflags.matchWholeNumbersThatAreFactorsOfNumberSearchedFor(flags) && l != 0 && (loF % l) == 0;
             boolean isExactMatch = l.equals(loF);
 
             return isExactMatch || isWholeNumberDivisibleByNumberSearchedFor || isMultipleOfNumberSearchedFor;
         }
 
         if (cst instanceof String s && lookOutFor instanceof String lOf) {
-            return EqualityBitflags.usesContainsForStringMatching(flags) ? s.contains(lOf) : s.equals(lookOutFor);
+            return EqualityBitflags.containsForStringMatching(flags) ? s.contains(lOf) : s.equals(lookOutFor);
         }
 
         return false;

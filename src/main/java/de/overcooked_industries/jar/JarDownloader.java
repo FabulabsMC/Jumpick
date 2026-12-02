@@ -18,13 +18,14 @@ import java.util.jar.JarFile;
 public class JarDownloader {
     private static final String VERSION_MANIFEST_LINK = "https://piston-meta.mojang.com/mc/game/version_manifest.json";
     private static final String JAR_FILE_ENDING = ".jar";
+    private static final int SUCCESSFUL_REQUEST = 200;
 
     public static void downloadJar(String url, String fileName) {
         try (HttpClient client = HttpClient.newHttpClient()) {
             var request = HttpRequest.newBuilder().uri(URI.create(url)).build();
             HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
 
-            if (response.statusCode() == 200) {
+            if (response.statusCode() == SUCCESSFUL_REQUEST) {
                 Path filePath = Paths.get(fileName);
                 Files.write(filePath, response.body());
             }
@@ -93,7 +94,7 @@ public class JarDownloader {
             var request = HttpRequest.newBuilder().uri(URI.create(link)).build();
             HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
 
-            if (response.statusCode() == 200) {
+            if (response.statusCode() == SUCCESSFUL_REQUEST) {
                 return new String(response.body());
             }
 

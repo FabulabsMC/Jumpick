@@ -20,7 +20,7 @@ public final class UnpickUtil {
     }
 
     public static boolean unpickableObjectsExactlyEqual(Object lookOutFor, Object cst) {
-        return UnpickUtil.checkUnpickablesEqualityWithFlags(lookOutFor, cst, EqualityBitflags.NONE.flag);
+        return UnpickUtil.checkUnpickablesEqualityWithFlags(lookOutFor, cst, ConstantFindingFlags.NONE.flag);
     }
 
     // byte, double, float, int, long, and short
@@ -32,8 +32,8 @@ public final class UnpickUtil {
         if(cst == null) return false;
 
         if (cst instanceof Integer i && lookOutFor instanceof Integer loF) {
-            boolean isWholeNumberDivisibleByNumberSearchedFor =  EqualityBitflags.matchWholeNumbersDivisibleByNumberSearchedFor(flags) && loF != 0  && (i % loF) == 0;
-            boolean isMultipleOfNumberSearchedFor = EqualityBitflags.matchWholeNumbersThatAreFactorsOfNumberSearchedFor(flags) && i != 0 && (loF % i) == 0;
+            boolean isWholeNumberDivisibleByNumberSearchedFor =  ConstantFindingFlags.matchWholeNumbersDivisibleByNumberSearchedFor(flags) && loF != 0  && (i % loF) == 0;
+            boolean isMultipleOfNumberSearchedFor = ConstantFindingFlags.matchWholeNumbersThatAreFactorsOfNumberSearchedFor(flags) && i != 0 && (loF % i) == 0;
             boolean isExactMatch = i.equals(loF);
 
             return isExactMatch || isWholeNumberDivisibleByNumberSearchedFor || isMultipleOfNumberSearchedFor;
@@ -49,15 +49,15 @@ public final class UnpickUtil {
 
         if (cst instanceof Long l && lookOutFor instanceof Long loF) {
             // ? l.equals(lOf) : ( || lOf % l == 0)
-            boolean isWholeNumberDivisibleByNumberSearchedFor = EqualityBitflags.matchWholeNumbersDivisibleByNumberSearchedFor(flags) && loF != 0 && (l % loF) == 0;
-            boolean isMultipleOfNumberSearchedFor = EqualityBitflags.matchWholeNumbersThatAreFactorsOfNumberSearchedFor(flags) && l != 0 && (loF % l) == 0;
+            boolean isWholeNumberDivisibleByNumberSearchedFor = ConstantFindingFlags.matchWholeNumbersDivisibleByNumberSearchedFor(flags) && loF != 0 && (l % loF) == 0;
+            boolean isMultipleOfNumberSearchedFor = ConstantFindingFlags.matchWholeNumbersThatAreFactorsOfNumberSearchedFor(flags) && l != 0 && (loF % l) == 0;
             boolean isExactMatch = l.equals(loF);
 
             return isExactMatch || isWholeNumberDivisibleByNumberSearchedFor || isMultipleOfNumberSearchedFor;
         }
 
         if (cst instanceof String s && lookOutFor instanceof String lOf) {
-            return EqualityBitflags.containsForStringMatching(flags) ? s.contains(lOf) : s.equals(lookOutFor);
+            return ConstantFindingFlags.containsForStringMatching(flags) ? s.contains(lOf) : s.equals(lookOutFor);
         }
 
         return false;

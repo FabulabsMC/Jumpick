@@ -1,5 +1,6 @@
 package de.overcooked_industries.visitors;
 
+import de.overcooked_industries.util.ConstantFindingFlags;
 import de.overcooked_industries.util.UnpickUtil;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.MethodVisitor;
@@ -87,6 +88,11 @@ public class ConstantFindingMethodVisitor extends MethodVisitor {
         }
     }
 
+    public void visitIincInsn(final int varIndex, final int increment) {
+        //we don't really care about what (represented by varIndex) is being incremented, maybe that's a later kind of thing
+        if(!ConstantFindingFlags.matchIncrementInstructions(matchingFlags)) return;
+        addToOutputIfValid(lookOutFor, increment, (lookOutFor, c) -> checkUnpickablesEqualityWithFlags(lookOutFor, c, matchingFlags), "@scope ");
+    }
 
     //Helper methods
 
